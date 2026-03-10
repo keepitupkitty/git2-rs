@@ -1,12 +1,9 @@
 #![doc(html_root_url = "https://docs.rs/libgit2-sys/0.18")]
 #![allow(non_camel_case_types, unused_extern_crates)]
 
-// This is required to link libz when libssh2-sys is not included.
 extern crate libz_sys as libz;
 
 use libc::{c_char, c_int, c_uchar, c_uint, c_ushort, c_void, size_t};
-#[cfg(feature = "ssh")]
-use libssh2_sys as libssh2;
 use std::ffi::CStr;
 
 #[cfg(not(feature = "unstable-sha256"))]
@@ -4702,7 +4699,6 @@ pub fn init() {
 
     static INIT: Once = Once::new();
     INIT.call_once(|| unsafe {
-        openssl_init();
         ssh_init();
         let rc = git_libgit2_init();
         if rc >= 0 {
@@ -4726,22 +4722,6 @@ pub fn init() {
     });
 }
 
-#[cfg(all(unix, feature = "https"))]
-#[doc(hidden)]
-pub fn openssl_init() {
-    openssl_sys::init();
-}
-
-#[cfg(any(windows, not(feature = "https")))]
-#[doc(hidden)]
-pub fn openssl_init() {}
-
-#[cfg(feature = "ssh")]
-fn ssh_init() {
-    libssh2::init();
-}
-
-#[cfg(not(feature = "ssh"))]
 fn ssh_init() {}
 
 #[doc(hidden)]

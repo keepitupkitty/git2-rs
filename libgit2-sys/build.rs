@@ -83,7 +83,6 @@ fn main() {
     );
 
     let https = env::var("CARGO_FEATURE_HTTPS").is_ok();
-    let ssh = env::var("CARGO_FEATURE_SSH").is_ok();
     let vendored = env::var("CARGO_FEATURE_VENDORED").is_ok();
     let zlib_ng_compat = env::var("CARGO_FEATURE_ZLIB_NG_COMPAT").is_ok();
     let unstable_sha256 = env::var("CARGO_FEATURE_UNSTABLE_SHA256").is_ok();
@@ -242,14 +241,6 @@ The build is now aborting. To disable, unset the variable or use `LIBGIT2_NO_VEN
         features.push_str("#define GIT_ARCH_64 1\n");
     }
 
-    if ssh {
-        if let Some(path) = env::var_os("DEP_SSH2_INCLUDE") {
-            cfg.include(path);
-        }
-        features.push_str("#define GIT_SSH 1\n");
-        features.push_str("#define GIT_SSH_LIBSSH2 1\n");
-        features.push_str("#define GIT_SSH_LIBSSH2_MEMORY_CREDENTIALS 1\n");
-    }
     if https {
         features.push_str("#define GIT_HTTPS 1\n");
 
@@ -258,10 +249,7 @@ The build is now aborting. To disable, unset the variable or use `LIBGIT2_NO_VEN
         } else if target.contains("apple") {
             features.push_str("#define GIT_SECURE_TRANSPORT 1\n");
         } else {
-            features.push_str("#define GIT_OPENSSL 1\n");
-            if let Some(path) = env::var_os("DEP_OPENSSL_INCLUDE") {
-                cfg.include(path);
-            }
+            features.push_str("#define GIT_MBEDTLS 1\n");
         }
     }
 
@@ -282,8 +270,8 @@ The build is now aborting. To disable, unset the variable or use `LIBGIT2_NO_VEN
             features.push_str("#define GIT_SHA256_COMMON_CRYPTO 1\n");
             cfg.file("libgit2/src/util/hash/common_crypto.c");
         } else {
-            features.push_str("#define GIT_SHA256_OPENSSL 1\n");
-            cfg.file("libgit2/src/util/hash/openssl.c");
+            features.push_str("#define GIT_SHA256_MBEDTLS 1\n");
+            cfg.file("libgit2/src/util/hash/mbedtls.c");
         }
     } else {
         features.push_str("#define GIT_SHA256_BUILTIN 1\n");

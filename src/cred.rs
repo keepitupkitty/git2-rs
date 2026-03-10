@@ -684,6 +684,7 @@ echo password=$2
         assert_eq!(p, "b");
     }
 
+/*
     #[test]
     #[cfg(feature = "ssh")]
     fn ssh_key_from_memory() {
@@ -725,6 +726,7 @@ echo password=$2
             Some("test123"));
         assert!(cred.is_ok());
     }
+*/
 
     #[cfg(unix)]
     fn chmod(path: &Path) {

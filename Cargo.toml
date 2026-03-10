@@ -23,8 +23,7 @@ log = "0.4.8"
 libgit2-sys = { path = "libgit2-sys", version = "0.18.3" }
 
 [target."cfg(all(unix, not(target_os = \"macos\")))".dependencies]
-openssl-sys = { version = "0.9.45", optional = true }
-openssl-probe = { version = "0.1", optional = true }
+mbedtls-sys-auto = { git = "https://github.com/fortanix/rust-mbedtls.git", tag = "mbedtls-sys-auto_v2.28.14", optional = true }
 
 [dev-dependencies]
 clap = { version = "4.4.13", features = ["derive"] }
@@ -35,32 +34,30 @@ url = "2.5.4"
 [features]
 unstable = []
 default = []
-ssh = ["libgit2-sys/ssh", "cred"]
-https = ["libgit2-sys/https", "openssl-sys", "openssl-probe", "cred"]
+https = ["libgit2-sys/https", "cred"]
 # Include support for credentials, which pulls in the `url` crate and all its dependencies
 cred = ["dep:url"]
 vendored-libgit2 = ["libgit2-sys/vendored"]
-vendored-openssl = ["openssl-sys/vendored", "libgit2-sys/vendored-openssl"]
 zlib-ng-compat = ["libgit2-sys/zlib-ng-compat"]
 
 [workspace]
-members = ["systest", "git2-curl"]
+members = ["git2-curl"]
 
 [package.metadata.docs.rs]
-features = ["https", "ssh"]
+features = ["https"]
 
-[[example]]
-name = "clone"
-required-features = ["https", "ssh"]
+#[[example]]
+#name = "clone"
+#required-features = ["https", "ssh"]
 
-[[example]]
-name = "fetch"
-required-features = ["https", "ssh"]
+#[[example]]
+#name = "fetch"
+#required-features = ["https", "ssh"]
 
-[[example]]
-name = "ls-remote"
-required-features = ["https", "ssh"]
+#[[example]]
+#name = "ls-remote"
+#required-features = ["https", "ssh"]
 
-[[example]]
-name = "pull"
-required-features = ["https", "ssh"]
+#[[example]]
+#name = "pull"
+#required-features = ["https", "ssh"]
